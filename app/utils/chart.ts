@@ -154,47 +154,47 @@ function generateLinePath(
 
   // Simplify the data points to reduce complexity
   // Take fewer points if we have a lot of data
-  const simplifiedData = simplifyData(data, 100); // Limit to ~50 points max
+  const simplifiedData = simplifyData(data, 100)
 
   // Use a curve for smoother lines with fewer points
-  let path = '';
+  let path = ''
 
-  if (simplifiedData.length === 0) return '';
+  if (simplifiedData.length === 0) return ''
 
   // Map data points to x,y coordinates
   const points = simplifiedData.map(point => ({
     x: xScale(point.date),
     y: yScale(point.downloads)
-  }));
+  }))
 
   // Build path string starting with move command, followed by line commands
   path = points.reduce((pathStr, point, index) => {
-    const command = index === 0 ? 'M' : ' L';
-    return pathStr + `${command}${point.x},${point.y}`;
-  }, '');
+    const command = index === 0 ? 'M' : ' L'
+    return pathStr + `${command}${point.x},${point.y}`
+  }, '')
 
-  return path;
+  return path
 }
 
 // Helper function to reduce the number of data points
 function simplifyData(data: DataPoint[], maxPoints: number): DataPoint[] {
-  if (data.length <= maxPoints) return data;
+  if (data.length <= maxPoints) return data
 
-  const step = Math.ceil(data.length / maxPoints);
-  const result: DataPoint[] = [];
+  const step = Math.ceil(data.length / maxPoints)
+  const result: DataPoint[] = []
 
-  if(!data.length) return result;
+  if (!data.length) return result
 
   // Always include first and last points
-  result.push(data[0]!);
+  result.push(data[0]!)
 
   for (let i = step; i < data.length - step; i += step) {
-    result.push(data[i]!);
+    result.push(data[i]!)
   }
 
-  result.push(data.at(-1)!);
+  result.push(data.at(-1)!)
 
-  return result;
+  return result
 }
 
 function generateAreaPath(
@@ -217,7 +217,7 @@ function generateAreaPath(
   }
 
   // Simplify the data points to reduce complexity
-  const simplifiedData = simplifyData(data, 50); // Use the same simplification as the line
+  const simplifiedData = simplifyData(data, 50)
 
   // Start at the bottom left
   let path = `M${xScale(simplifiedData[0]!.date)},${height - padding.bottom} `
@@ -241,7 +241,7 @@ function generateGridLines(width: number, height: number, count: number, color: 
 
   // Reduce the number of grid lines - only add every other line
   // Horizontal grid lines - reduce count
-  const reducedCount = Math.min(10, count);
+  const reducedCount = Math.min(10, count)
   for (let i = 0; i <= reducedCount; i++) {
     const y = padding.top + (i * (height - padding.top - padding.bottom) / reducedCount)
     lines += `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="${color}" stroke-width="1" />`

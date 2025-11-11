@@ -1,4 +1,4 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 import { endOfMonth, format, subMonths } from 'date-fns'
 
 const props = defineProps<{
@@ -34,27 +34,6 @@ const allDates = Object.keys(periodData).sort((a, b) => {
   return dateA.getTime() - dateB.getTime()
 })
 
-const colorMap: Record<string, string> = {
-  'var(--ui-color-primary-500)': 'rgb(59, 130, 246)',
-  'var(--ui-color-success-500)': 'rgb(34, 197, 94)',
-  'var(--ui-color-info-500)': 'rgb(59, 130, 246)',
-  'var(--ui-color-warning-500)': 'rgb(245, 158, 11)',
-  'var(--ui-color-error-500)': 'rgb(239, 68, 68)',
-  'var(--ui-color-secondary-500)': 'rgb(168, 85, 247)',
-  'var(--ui-color-primary-600)': 'rgb(37, 99, 235)',
-  'var(--ui-color-success-600)': 'rgb(22, 163, 74)',
-  'var(--ui-color-info-600)': 'rgb(37, 99, 235)',
-  'var(--ui-color-warning-600)': 'rgb(217, 119, 6)',
-  'var(--ui-color-error-600)': 'rgb(220, 38, 38)',
-  'var(--ui-color-secondary-600)': 'rgb(147, 51, 234)',
-  'var(--ui-color-primary-400)': 'rgb(96, 165, 250)',
-  'var(--ui-color-success-400)': 'rgb(74, 222, 128)',
-  'var(--ui-color-info-400)': 'rgb(96, 165, 250)',
-  'var(--ui-color-warning-400)': 'rgb(251, 191, 36)',
-  'var(--ui-color-error-400)': 'rgb(248, 113, 113)',
-  'var(--ui-color-secondary-400)': 'rgb(192, 132, 252)',
-}
-
 const series = packagesArray.map((pkg, index: number) => {
   if (!pkg.downloads) return null
 
@@ -74,8 +53,7 @@ const series = packagesArray.map((pkg, index: number) => {
     pkgData[periodDate.toISOString()] = total
   })
 
-  const colorVar = getColorForPackage(index)
-  const color = colorMap[colorVar] || 'rgb(255, 153, 0)'
+  const color = getColorForPackage(index)
 
   return {
     data: pkgData,

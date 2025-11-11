@@ -26,11 +26,11 @@ const packagesData = computed(() => {
 
     const usedColors = new Set<string>()
     return data.value.map((pkg, index: number) => {
-      let assignedColor = getColorForPackage(index)
+      let assignedColor = getCssColorForPackage(index)
       let colorIndex = index
       while (usedColors.has(assignedColor) && colorIndex < 100) {
         colorIndex++
-        assignedColor = getColorForPackage(colorIndex)
+        assignedColor = getCssColorForPackage(colorIndex)
       }
       usedColors.add(assignedColor)
 

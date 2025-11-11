@@ -3,7 +3,7 @@ import { domToPng, domToSvg } from 'modern-screenshot'
 import { format, endOfMonth, subMonths } from 'date-fns'
 import { VisXYContainer, VisLine, VisAxis, VisArea, VisCrosshair, VisTooltip, VisAnnotations } from '@unovis/vue'
 import type { UnovisText } from '@unovis/ts'
-import { getColorForPackage } from '~/utils/colors'
+
 const props = defineProps<{
   pkg?: string
   total?: number
@@ -53,13 +53,13 @@ const packagesData = computed(() => {
     if (props.packages.length === 1) {
       return props.packages.map((pkg: PackageChartData) => ({
         ...pkg,
-        color: (customColors.value && customColors.value[pkg.name]) || pkg.color || 'var(--ui-primary)'
+        color: customColors.value?.[pkg.name] || pkg.color || 'var(--ui-primary)'
       }))
     }
 
     const usedColors = new Set<string>()
     return props.packages.map((pkg: PackageChartData, index: number) => {
-      const customColor = customColors.value && customColors.value[pkg.name]
+      const customColor = customColors.value?.[pkg.name]
       if (customColor) {
         usedColors.add(customColor)
         return {
@@ -76,11 +76,11 @@ const packagesData = computed(() => {
         }
       }
 
-      let assignedColor = getColorForPackage(index)
+      let assignedColor = getCssColorForPackage(index)
       let colorIndex = index
       while (usedColors.has(assignedColor) && colorIndex < 100) {
         colorIndex++
-        assignedColor = getColorForPackage(colorIndex)
+        assignedColor = getCssColorForPackage(colorIndex)
       }
       usedColors.add(assignedColor)
 
@@ -95,7 +95,7 @@ const packagesData = computed(() => {
       name: props.pkg,
       total: props.total || 0,
       downloads: props.data,
-      color: (customColors.value && customColors.value[props.pkg]) || 'var(--ui-primary)'
+      color: customColors.value?.[props.pkg] || 'var(--ui-primary)'
     }]
   }
   return []

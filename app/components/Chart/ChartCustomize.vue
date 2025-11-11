@@ -19,69 +19,6 @@ const emit = defineEmits<{
 const colorRefs = ref<Record<string, string>>({})
 const hexInputRefs = ref<Record<string, string>>({})
 
-const rgbToHex = (rgb: string): string => {
-  const match = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
-  if (!match?.[1] || !match?.[2] || !match?.[3]) return '#000000'
-
-  const toHex = (n: number) => {
-    const hex = n.toString(16)
-    return hex.length === 1 ? '0' + hex : hex
-  }
-
-  return `#${[match[1], match[2], match[3]].map(n => toHex(parseInt(n, 10))).join('')}`
-}
-
-const cssColorToHex = (color: string): string => {
-  if (!import.meta.client) return '#000000'
-
-  try {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 1
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return '#000000'
-
-    ctx.fillStyle = color
-    ctx.fillRect(0, 0, 1, 1)
-
-    const data = ctx.getImageData(0, 0, 1, 1).data
-    const toHex = (n: number) => n.toString(16).padStart(2, '0')
-
-    return `#${toHex(data[0] ?? 0)}${toHex(data[1] ?? 0)}${toHex(data[2] ?? 0)}`
-  } catch {
-    return '#000000'
-  }
-}
-
-const resolveColor = (color: string): string => {
-  if (!color) return '#000000'
-
-  if (color.startsWith('#')) {
-    if (color.length === 7) return color
-    if (color.length === 4) {
-      return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`
-    }
-    return '#000000'
-  }
-
-  if (color.startsWith('var(--') && import.meta.client) {
-    try {
-      const cssVar = color.match(/var\(([^)]+)\)/)?.[1]
-      if (!cssVar) return '#000000'
-
-      const value = getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim()
-      if (!value) return '#000000'
-
-      if (value.startsWith('#')) return value.length === 7 ? value : '#000000'
-      if (value.startsWith('rgb')) return rgbToHex(value)
-      return cssColorToHex(value)
-    } catch {
-      return '#000000'
-    }
-  }
-
-  return '#000000'
-}
-
 const getColorForDisplay = (pkgName: string): string => {
   if (colorRefs.value[pkgName] && colorRefs.value[pkgName] !== '#000000') {
     return colorRefs.value[pkgName]
@@ -91,7 +28,7 @@ const getColorForDisplay = (pkgName: string): string => {
   if (!pkg) return '#000000'
 
   const color = props.customColors?.[pkgName] || pkg.color || '#000000'
-  return import.meta.client ? resolveColor(color) : '#000000'
+  return import.meta.client ? resolveColorToHex(color) : '#000000'
 }
 
 const updatePackageColor = (pkgName: string, color: string) => {
@@ -129,7 +66,7 @@ watchEffect(() => {
   props.packages.forEach(pkg => {
     const color = props.customColors?.[pkg.name] || pkg.color || '#000000'
     if (!colorRefs.value[pkg.name] || colorRefs.value[pkg.name] === '#000000') {
-      const resolved = resolveColor(color)
+      const resolved = resolveColorToHex(color)
       if (resolved && resolved !== '#000000') {
         colorRefs.value[pkg.name] = resolved
       }
